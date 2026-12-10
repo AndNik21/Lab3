@@ -1,6 +1,9 @@
 import tkinter as tk
 from pathlib import Path
+from tkinter import filedialog, messagebox
+
 import chess
+import chess.pgn
 
 root = tk.Tk()
 
@@ -11,7 +14,12 @@ root.minsize(650, 400)
 menu = tk.Menu(root)
 
 file_menu = tk.Menu(menu, tearoff=0)
-file_menu.add_command(label="Open PGN")
+
+file_menu.add_command(
+    label="Open PGN",
+    command=lambda: open_pgn()
+)
+
 file_menu.add_separator()
 file_menu.add_command(label="Exit", command=root.destroy)
 
@@ -23,6 +31,9 @@ cellSize = 60
 boardSize = cellSize * 8
 
 board = chess.Board()
+game = None
+moves = []
+current_move = 0
 
 canvas = tk.Canvas(root, width=boardSize, height=boardSize)
 canvas.pack(side=tk.LEFT, padx=20, pady=20)
@@ -44,6 +55,7 @@ def draw_board():
                 fill=color,
                 outline=""
             )
+
 
 
 path = Path(__file__).resolve().parent / "pieces"
@@ -70,6 +82,39 @@ def draw_pieces():
         name = color + piece.symbol().upper()
 
         canvas.create_image(x, y, image=images[name])
+
+
+
+def open_pgn():
+    global game, moves, board, current_move
+
+    path = filedialog.askopenfilename(
+        filetypes=[("PGN files", "*.pgn")]
+    )
+
+    if not path:
+        return
+
+    try:
+        with open(path, encoding="utf-8-sig") as file:
+            loaded_game = chess.pgn.read_game(file)
+
+        if loaded_game is None or loaded_game.errors:
+            raise ValueError("Некорректный pgn файл!")
+
+        game = loaded_game
+        moves = list(game.mainline_moves())
+        board = game.board()
+        current_move = 0
+
+        canvas.delete("all")
+        draw_board()
+        draw_pieces()
+
+        print(moves)
+
+    except Exception as e:
+        messagebox.showerror("Не смогли прочесть файл!", str(e))
 
 draw_board()
 draw_pieces()
