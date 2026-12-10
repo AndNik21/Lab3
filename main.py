@@ -9,7 +9,7 @@ root = tk.Tk()
 
 root.title("Chess Game Viewer")
 root.geometry("850x600")
-root.minsize(650, 400)
+root.minsize(800, 540)
 
 menu = tk.Menu(root)
 
@@ -24,6 +24,14 @@ file_menu.add_separator()
 file_menu.add_command(label="Exit", command=root.destroy)
 
 menu.add_cascade(label="File", menu=file_menu)
+settings_menu = tk.Menu(menu, tearoff=0)
+
+settings_menu.add_command(
+    label="Window size",
+    command=lambda: change_window_size()
+)
+
+menu.add_cascade(label="Settings", menu=settings_menu)
 
 root.config(menu=menu)
 
@@ -91,7 +99,6 @@ def updateBoard():
 def updateGameInfo():
     white_label.config(text="White: " + game.headers["White"])
     black_label.config(text="Black: " + game.headers["Black"])
-    result_label.config(text="Result: " + game.headers["Result"])
 
     moves_list.delete(0, tk.END)
 
@@ -118,7 +125,7 @@ def open_pgn():
             loaded_game = chess.pgn.read_game(file)
 
         if loaded_game is None or loaded_game.errors:
-            raise ValueError("Некорректный pgn файл!")
+            raise ValueError("incorrect pgn file!")
 
         game = loaded_game
         moves = list(game.mainline_moves())
@@ -131,7 +138,7 @@ def open_pgn():
         print(moves)
 
     except Exception as e:
-        messagebox.showerror("Не смогли прочесть файл!", str(e))
+        messagebox.showerror("Couldn`t open the file!", str(e))
 
 def highlightMove():
     moves_list.selection_clear(0, tk.END)
@@ -168,6 +175,42 @@ def last_move():
         next_move()
 
 
+
+def change_window_size():
+    window = tk.Toplevel(root)
+    window.title("Window size")
+    window.geometry("250x180")
+    window.resizable(False, False)
+
+    tk.Label(window, text="Width").pack()
+
+    width_entry = tk.Entry(window)
+    width_entry.insert(0, root.winfo_width())
+    width_entry.pack()
+
+    tk.Label(window, text="Height").pack()
+
+    height_entry = tk.Entry(window)
+    height_entry.insert(0, root.winfo_height())
+    height_entry.pack()
+
+    def apply():
+        try:
+            width = int(width_entry.get())
+            height = int(height_entry.get())
+
+            if width < 800 or height < 540:
+                raise ValueError("Minsize: 800x540")
+
+            root.geometry(f"{width}x{height}")
+            window.destroy()
+
+        except Exception as e:
+            messagebox.showerror("Error!", str(e), parent=window)
+
+    tk.Button(window, text="Apply", command=apply).pack(pady=10)
+
+
 right_panel = tk.Frame(root)
 right_panel.pack(side=tk.LEFT, padx=10, pady=20)
 
@@ -176,9 +219,6 @@ white_label.pack()
 
 black_label = tk.Label(right_panel, text="Black: -")
 black_label.pack()
-
-result_label = tk.Label(right_panel, text="Result: -")
-result_label.pack()
 
 moves_list = tk.Listbox(right_panel, width=30, height=18)
 moves_list.pack(pady=10)
