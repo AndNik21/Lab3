@@ -83,6 +83,11 @@ def draw_pieces():
 
         canvas.create_image(x, y, image=images[name])
 
+def updateBoard():
+    canvas.delete("all")
+    draw_board()
+    draw_pieces()
+
 
 
 def open_pgn():
@@ -107,14 +112,28 @@ def open_pgn():
         board = game.board()
         current_move = 0
 
-        canvas.delete("all")
-        draw_board()
-        draw_pieces()
+        updateBoard()
 
         print(moves)
 
     except Exception as e:
         messagebox.showerror("Не смогли прочесть файл!", str(e))
+
+def next_move():
+    global current_move
+
+    if current_move < len(moves):
+        board.push(moves[current_move])
+        current_move += 1
+        update_board()
+
+def previous_move():
+    global current_move
+
+    if current_move > 0:
+        board.pop()
+        current_move -= 1
+        update_board()
 
 draw_board()
 draw_pieces()
