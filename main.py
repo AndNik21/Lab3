@@ -88,6 +88,19 @@ def updateBoard():
     draw_board()
     draw_pieces()
 
+def updateGameInfo():
+    white_label.config(text="White: " + game.headers["White"])
+    black_label.config(text="Black: " + game.headers["Black"])
+    result_label.config(text="Result: " + game.headers["Result"])
+
+    moves_list.delete(0, tk.END)
+
+    temp_board = game.board()
+
+    for move in moves:
+        moves_list.insert(tk.END, temp_board.san(move))
+        temp_board.push(move)
+
 
 
 def open_pgn():
@@ -113,11 +126,19 @@ def open_pgn():
         current_move = 0
 
         updateBoard()
+        updateGameInfo()
 
         print(moves)
 
     except Exception as e:
         messagebox.showerror("Не смогли прочесть файл!", str(e))
+
+def highlightMove():
+    moves_list.selection_clear(0, tk.END)
+
+    if current_move > 0:
+        moves_list.selection_set(current_move - 1)
+        moves_list.see(current_move - 1)
 
 def next_move():
     global current_move
@@ -126,6 +147,7 @@ def next_move():
         board.push(moves[current_move])
         current_move += 1
         updateBoard()
+        highlightMove()
 
 def previous_move():
     global current_move
@@ -134,6 +156,7 @@ def previous_move():
         board.pop()
         current_move -= 1
         updateBoard()
+        highlightMove()
 
 def first_move():
     while current_move > 0:
@@ -143,6 +166,25 @@ def first_move():
 def last_move():
     while current_move < len(moves):
         next_move()
+
+
+right_panel = tk.Frame(root)
+right_panel.pack(side=tk.LEFT, padx=10, pady=20)
+
+white_label = tk.Label(right_panel, text="White: -")
+white_label.pack()
+
+black_label = tk.Label(right_panel, text="Black: -")
+black_label.pack()
+
+result_label = tk.Label(right_panel, text="Result: -")
+result_label.pack()
+
+moves_list = tk.Listbox(right_panel, width=30, height=18)
+moves_list.pack(pady=10)
+
+buttons = tk.Frame(right_panel)
+buttons.pack()
 
 buttons = tk.Frame(root)
 buttons.pack(side=tk.LEFT)
