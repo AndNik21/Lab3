@@ -22,6 +22,8 @@ root.config(menu=menu)
 cellSize = 60
 boardSize = cellSize * 8
 
+board = chess.Board()
+
 canvas = tk.Canvas(root, width=boardSize, height=boardSize)
 canvas.pack(side=tk.LEFT, padx=20, pady=20)
 
@@ -54,15 +56,15 @@ images = {}
 for c in colors:
 	for p in pieces:
 		name = c+p
-		images[name] = tk.PhotoImage(file=str(path / f"{name}.pgn"))
+		images[name] = tk.PhotoImage(file=str(path / f"{name}.png"))
 
 def draw_pieces():
     for square, piece in board.piece_map().items():
         col = chess.square_file(square)
         row = 7 - chess.square_rank(square)
 
-        x = col * CELL_SIZE + CELL_SIZE / 2
-        y = row * CELL_SIZE + CELL_SIZE / 2
+        x = col * cellSize + cellSize / 2
+        y = row * cellSize + cellSize / 2
 
         color = "w" if piece.color else "b"
         name = color + piece.symbol().upper()
@@ -70,5 +72,6 @@ def draw_pieces():
         canvas.create_image(x, y, image=images[name])
 
 draw_board()
+draw_pieces()
 
 root.mainloop()
