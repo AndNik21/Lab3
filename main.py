@@ -1,4 +1,6 @@
 import tkinter as tk
+from pathlib import Path
+import chess
 
 root = tk.Tk()
 
@@ -17,5 +19,56 @@ menu.add_cascade(label="File", menu=file_menu)
 
 root.config(menu=menu)
 
+cellSize = 60
+boardSize = cellSize * 8
+
+canvas = tk.Canvas(root, width=boardSize, height=boardSize)
+canvas.pack(side=tk.LEFT, padx=20, pady=20)
+
+def draw_board():
+    for row in range(8):
+        for col in range(8):
+            x = col * cellSize
+            y = row * cellSize
+
+            if (row + col) % 2 == 0:
+                color = "#f0d9b5"
+            else:
+                color = "#b58863"
+
+            canvas.create_rectangle(
+                x, y,
+                x + cellSize, y + cellSize,
+                fill=color,
+                outline=""
+            )
+
+
+path = Path(__file__).resolve().parent / "pieces"
+
+colors = ["w", "b"]
+pieces = ["B", "K", "Q", "R", "P", "N"]
+
+images = {}
+
+for c in colors:
+	for p in pieces:
+		name = c+p
+		images[name] = tk.PhotoImage(file=str(path / f"{name}.pgn"))
+
+def draw_pieces():
+    for square, piece in board.piece_map().items():
+        col = chess.square_file(square)
+        row = 7 - chess.square_rank(square)
+
+        x = col * CELL_SIZE + CELL_SIZE / 2
+        y = row * CELL_SIZE + CELL_SIZE / 2
+
+        color = "w" if piece.color else "b"
+        name = color + piece.symbol().upper()
+
+        canvas.create_image(x, y, image=images[name])
+
+draw_board()
 
 root.mainloop()
