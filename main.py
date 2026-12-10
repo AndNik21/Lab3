@@ -125,7 +125,7 @@ def next_move():
     if current_move < len(moves):
         board.push(moves[current_move])
         current_move += 1
-        update_board()
+        updateBoard()
 
 def previous_move():
     global current_move
@@ -133,7 +133,24 @@ def previous_move():
     if current_move > 0:
         board.pop()
         current_move -= 1
-        update_board()
+        updateBoard()
+
+def first_move():
+    while current_move > 0:
+        previous_move()
+
+
+def last_move():
+    while current_move < len(moves):
+        next_move()
+
+buttons = tk.Frame(root)
+buttons.pack(side=tk.LEFT)
+
+tk.Button(buttons, text="|<", command=first_move).pack(side=tk.LEFT)
+tk.Button(buttons, text="<", command=previous_move).pack(side=tk.LEFT)
+tk.Button(buttons, text=">", command=next_move).pack(side=tk.LEFT)
+tk.Button(buttons, text=">|", command=last_move).pack(side=tk.LEFT)
 
 draw_board()
 draw_pieces()
